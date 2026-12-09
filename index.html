@@ -144,6 +144,12 @@
   .err{color:var(--danger);font-weight:700;display:flex;gap:6px;align-items:center;margin:6px 0 0;font-size:15px}
   .errbox{border:2px solid var(--danger);background:var(--danger-soft);border-radius:14px;padding:10px 12px;margin-bottom:14px}
   .sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .scanbox{border:2px dashed var(--line);border-radius:16px;padding:12px;margin:4px 0 16px;background:var(--surface)}
+  .scanbox .btn{margin:0 0 6px}
+  .prog-bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;margin:8px 0}.prog-bar span{display:block;height:100%;background:var(--primary)}
+  .scanres{width:100%;border-collapse:collapse;margin:8px 0}.scanres th,.scanres td{text-align:start;padding:8px 4px;border-bottom:1px solid var(--soft);vertical-align:top;font-size:15.5px}.scanres th{color:var(--muted);font-weight:700;width:34%}
+  .scanres .nf{color:var(--muted);font-style:italic}
+  details.raw{margin:6px 0 10px}details.raw pre{white-space:pre-wrap;font-size:13px;background:var(--bg);padding:8px;border-radius:10px;max-height:180px;overflow:auto}
   .swatch{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#fff}
   .swatch[aria-checked="true"]{border-color:var(--ink)}
   /* settings rows */
@@ -198,6 +204,8 @@
   .tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--primary-dark);background:var(--primary-soft);border-radius:999px;padding:3px 10px;margin-bottom:10px}
   .tag svg.i{width:16px;height:16px}
   .why{font-size:15px;color:var(--muted);margin-bottom:14px}
+  .lead{font-size:18px;font-weight:700;line-height:1.45;margin:10px 0 4px;color:var(--ink)}
+  .notif .nrep{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
   .fb{border-top:1px solid var(--soft);margin-top:6px;padding-top:12px}
   .fb .q{font-size:15px;font-weight:700;margin-bottom:8px}
   .heard{background:var(--muted-bg);border-radius:12px;padding:10px 12px;min-height:48px;font-size:17px;margin-bottom:12px}
@@ -306,6 +314,8 @@
 <script>
 /* ============ icons ============ */
 const ICONS = {
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  spray:'<path d="M9 9h6v12H9z"/><path d="M10 9V6h4v3"/><path d="M12 6V4h3"/><path d="M18 4h.01M20 6h.01M18 8h.01"/>',
   home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   pill:'<path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7z"/><path d="M8.5 8.5l7 7"/>',
   capsule:'<rect x="3" y="8.5" width="18" height="7" rx="3.5"/><path d="M12 8.5v7"/>',
@@ -404,8 +414,8 @@ const L = {
   st:{ taken:t=>`Taken ${t}`, due:'Due now', missed:'Missed', up:t=>t, post:t=>`Reminder at ${t}`, wait:'Waiting to save' },
   speak:'Speak', other:'العربية', settings:'Settings',
   medsH:'My medicines', medsSub:n=>`${n} medicines`, timesDay:n=>n===1?'Once a day':n===2?'Twice a day':`${n} times a day`,
-  forms:{ tablet:'Tablet', capsule:'Capsule', injection:'Injection', drops:'Drops', syrup:'Syrup' },
-  units:{ tablet:['tablet','tablets'], capsule:['capsule','capsules'], injection:['unit','units'], drops:['drop','drops'], syrup:['ml','ml'] },
+  forms:{ tablet:'Tablet', capsule:'Capsule', injection:'Injection', drops:'Drops', syrup:'Syrup', spray:'Spray' },
+  units:{ tablet:['tablet','tablets'], capsule:['capsule','capsules'], injection:['unit','units'], drops:['drop','drops'], syrup:['ml','ml'], spray:['spray','sprays'] },
   food:{ before:'Before food', after:'After food', any:'Any time' },
   addH:'Add medicine', editH:'Edit medicine', fName:'Medicine name', fNameHint:'Type or speak the name', fForm:'Type', fDose:'Dose', fFreq:'How often', fTimes:'Times',
   fTime:n=>`Time ${n}`, fFood:'With food', fColor:'Colour tag', fNotes:'Notes (optional)', save:'Save medicine', cancel:'Cancel', delMed:'Delete medicine',
@@ -424,7 +434,7 @@ const L = {
   remH:'Time for your medicine', remSched:t=>`Scheduled for ${t}`, remPost:t=>`Postponed from ${t}`, tabletsDose:(n,u)=>`${n} ${u}`,
   postH:'When should we remind you again?', remindMe:'Remind me', o30:'In 30 minutes', o60:'In 1 hour', owork:'When I finish work', atT:t=>`at ${t}`, atTom:t=>`tomorrow at ${t}`,
   stays:'Your dose stays on today’s list as “due” until you take it.', setRem:'Set reminder', unsure:'Not sure yet which time suits you. Pick one, and we will learn from your choice.',
-  sugTag:'Suggestion', sugQ:t=>`Remind you at ${t}, like last week?`, sugWhy:(o,n)=>`In the last 7 days you chose “${o}” ${n} times for this medicine.`,
+  sugTag:'Suggestion', sugQ:t=>`Remind you at ${t}, like last week?`, sugQ2:t=>`Remind you at ${t} this time?`, sugLead:(o,n,today)=>`${today?'Today':'The last '+n+' times'}, you chose “${o}”${today?' '+n+' times':''}.`, sugLearn:'I learned this from your own choices. Nothing else is used.', repeats:'Repeats every 5 minutes until you answer.', sugWhy:(o,n)=>`In the last 7 days you chose “${o}” ${n} times for this medicine.`,
   sugSet:t=>`Set reminder for ${t}`, sugOther:'Choose another time', closeSug:'Close suggestion', helpQ:'Was this suggestion helpful?', helpful:'Helpful', notHelpful:'Not helpful', whyQ:'What was wrong?',
   rTime:'Wrong time', rOff:'I don’t want suggestions', rElse:'Something else', mThanks:'Thanks for telling us.', mTime:t=>`Got it. We won’t suggest ${t} for this medicine again.`, mOff:'Personal suggestions are off. You can turn them on in Account.', mElse:'Thanks. Your feedback was saved.', undo:'Undo',
   setH:'Reminder set', setT:t=>`We will remind you at ${t}.`, done:'Done', change:'Change time', cancelRem:'Cancel reminder', remCancelled:'Reminder cancelled. The dose is due now.',
@@ -449,8 +459,8 @@ const L = {
   st:{ taken:t=>`أُخذت ${t}`, due:'موعدها الآن', missed:'فاتت', up:t=>t, post:t=>`تذكير ${t}`, wait:'بانتظار الحفظ' },
   speak:'تحدّث', other:'English', settings:'الإعدادات',
   medsH:'أدويتي', medsSub:n=>`${n} أدوية`, timesDay:n=>n===1?'مرة في اليوم':n===2?'مرتين في اليوم':`${N(n)} مرات في اليوم`,
-  forms:{ tablet:'حبوب', capsule:'كبسولات', injection:'إبرة', drops:'قطرة', syrup:'شراب' },
-  units:{ tablet:['حبة','حبة'], capsule:['كبسولة','كبسولة'], injection:['وحدة','وحدة'], drops:['نقطة','نقاط'], syrup:['مل','مل'] },
+  forms:{ tablet:'حبوب', capsule:'كبسولات', injection:'إبرة', drops:'قطرة', syrup:'شراب', spray:'بخاخ' },
+  units:{ tablet:['حبة','حبة'], capsule:['كبسولة','كبسولة'], injection:['وحدة','وحدة'], drops:['نقطة','نقاط'], syrup:['مل','مل'], spray:['بخة','بخات'] },
   food:{ before:'قبل الأكل', after:'بعد الأكل', any:'أي وقت' },
   addH:'إضافة دواء', editH:'تعديل الدواء', fName:'اسم الدواء', fNameHint:'اكتب الاسم أو قله بالصوت', fForm:'النوع', fDose:'الجرعة', fFreq:'كم مرة', fTimes:'الأوقات',
   fTime:n=>`الوقت ${N(n)}`, fFood:'مع الأكل', fColor:'لون مميز', fNotes:'ملاحظات (اختياري)', save:'حفظ الدواء', cancel:'إلغاء', delMed:'حذف الدواء',
@@ -469,7 +479,7 @@ const L = {
   remH:'حان وقت دوائك', remSched:t=>`موعدها ${t}`, remPost:t=>`مؤجلة من ${t}`, tabletsDose:(n,u)=>`${N(n)} ${u}`,
   postH:'متى نذكّرك مرة ثانية؟', remindMe:'ذكّرني', o30:'بعد ٣٠ دقيقة', o60:'بعد ساعة', owork:'لما أخلص شغلي', atT:t=>`الساعة ${t}`, atTom:t=>`بكرة الساعة ${t}`,
   stays:'تبقى الجرعة في قائمة اليوم «مستحقة» حتى يتم أخذها.', setRem:'اضبط التذكير', unsure:'لسنا متأكدين بعد أي وقت يناسبك. اختيارك يساعدنا نتعلّم.',
-  sugTag:'اقتراح', sugQ:t=>`نذكّرك الساعة ${t} مثل الأسبوع الماضي؟`, sugWhy:(o,n)=>`في آخر ٧ أيام كان اختيارك «${o}» ${N(n)} مرات لهذا الدواء.`,
+  sugTag:'اقتراح', sugQ:t=>`نذكّرك الساعة ${t} مثل الأسبوع الماضي؟`, sugQ2:t=>`نذكّرك الساعة ${t} هالمرة؟`, sugLead:(o,n,today)=>`${today?'اليوم':'آخر '+(n===2?'مرتين':N(n)+' مرات')}، كان اختيارك «${o}»${today?' '+(n===2?'مرتين':N(n)+' مرات'):''}.`, sugLearn:'تعلّمت هذا من اختياراتك أنت فقط، وما أستخدم أي شي ثاني.', repeats:'يتكرر كل ٥ دقائق لين ترد عليه.', sugWhy:(o,n)=>`في آخر ٧ أيام كان اختيارك «${o}» ${N(n)} مرات لهذا الدواء.`,
   sugSet:t=>`ذكّرني الساعة ${t}`, sugOther:'اختيار وقت آخر', closeSug:'إغلاق الاقتراح', helpQ:'هل كان الاقتراح مفيدًا؟', helpful:'مفيد', notHelpful:'غير مفيد', whyQ:'ما المشكلة؟',
   rTime:'الوقت غير مناسب', rOff:'لا أريد اقتراحات', rElse:'سبب آخر', mThanks:'شكرًا على رأيك.', mTime:t=>`تمام، لن نقترح الساعة ${t} لهذا الدواء مرة ثانية.`, mOff:'أوقفنا الاقتراحات الشخصية. يمكن تشغيلها من «حسابي».', mElse:'شكرًا، حفظنا رأيك.', undo:'تراجع',
   setH:'تم ضبط التذكير', setT:t=>`سنذكّرك الساعة ${t}.`, done:'تم', change:'تغيير الوقت', cancelRem:'إلغاء التذكير', remCancelled:'ألغينا التذكير. موعد الجرعة الآن.',
@@ -488,6 +498,14 @@ const L = {
 };
 const t = k => L[S.lang][k];
 Object.assign(L.en, {
+  scanBtn:'Scan the pharmacy label or box', scanHint:'Hold the phone close so the label fills the photo. Printed text only: handwriting is not read.',
+  scanLoad:'Getting the reader ready… (first time only, about 10 MB)', scanReading:'Reading the photo…', scanH:'Check what I read',
+  scanNote:'I read this from your photo. Check each line before you use it. The photo stays on this phone and is not saved.',
+  sName:'Medicine', sForm:'Form', sDose:'Dose', sFreq:'How often', sDays:'For how long', sNot:'Not found: you choose',
+  sDaysV:n=>`${n} days`, sEvery:(h,n)=>`Every ${h} hours = ${n} times a day`, scanUse:'Use these', scanRetry:'Take another photo', scanType:'Type it myself',
+  scanFail:'I could not find a medicine name in this photo. Try a closer, brighter photo of the printed label, or type it yourself.',
+  scanErr:'The reader could not start. Check the internet and try again, or type it yourself.', scanRaw:'Show the text I read',
+  scanFilled:'Filled in from the photo. Please check every field before you save.', scanDur:n=>`Take for ${n} days (from the pharmacy label).`,
   leftH:'Still to take today', leftN:n=>n===1?'1 dose left today':`${n} doses left today`, leftNone:'Nothing left to take today.', seeToday:'See today’s list',
   upLater:'Later today', trySay:'Say a short command after “Listening…” appears, or just tap one:', wrongTap:'Marked by mistake?',
   appts:'Appointments', svc:'Services', svcMeds:'My medicines', svcAppts:'Appointments', svcHist:'Record', svcFb:'Send feedback', svcAcct:'Profile', svcAdd:'Add medicine',
@@ -518,9 +536,17 @@ Object.assign(L.en, {
   appearance:'Appearance', th_light:'Light', th_auto:'Automatic', th_dark:'Dark',
   contact:'Contact us', contactT:'Tell us if you have a question or a problem.', reportP:'Report a problem', reportPD:'Something does not work, or a reminder did not arrive.', usefulNums:'Useful numbers',
   moh:'Medical advice (Ministry of Health)', mohD:'Call 937', ambulance:'Ambulance (emergency)', ambD:'Call 997', emergNote:'In an emergency, call 997 straight away. This app does not replace your doctor.', contactRowD:'Feedback, problems and useful numbers.',
-  sound:'Reminder sound', soundD:'Play a sound and vibrate when a reminder arrives.', noPost:'There is no postponed reminder today.',
+  sound:'Reminder sound', soundD:'Play a sound and vibrate when a reminder arrives. If your phone is on silent, the website cannot play a sound: you will see the banner (and feel a vibration on phones that allow it), and it repeats every 5 minutes.', noPost:'There is no postponed reminder today.',
 });
 Object.assign(L.ar, {
+  scanBtn:'تصوير ملصق الصيدلية أو العلبة', scanHint:'قرّب الجوال لين يملأ الملصق الصورة. يقرأ الكلام المطبوع فقط، وما يقرأ خط اليد.',
+  scanLoad:'جاري تجهيز القارئ… (أول مرة فقط، حوالي ١٠ ميقا)', scanReading:'جاري قراءة الصورة…', scanH:'تأكد من اللي قريته',
+  scanNote:'قريت هذا من صورتك. تأكد من كل سطر قبل ما تستخدمه. الصورة تبقى في جوالك وما تنحفظ.',
+  sName:'الدواء', sForm:'النوع', sDose:'الجرعة', sFreq:'كم مرة', sDays:'المدة', sNot:'ما لقيته: اختره أنت',
+  sDaysV:n=>`${N(n)} أيام`, sEvery:(h,n)=>`كل ${N(h)} ساعة = ${n===1?'مرة':n===2?'مرتين':N(n)+' مرات'} في اليوم`, scanUse:'استخدم هذي المعلومات', scanRetry:'صورة ثانية', scanType:'أكتبها بنفسي',
+  scanFail:'ما لقيت اسم دواء في هالصورة. جرّب صورة أقرب وأوضح للملصق المطبوع، أو اكتبها بنفسك.',
+  scanErr:'ما قدر القارئ يشتغل. تأكد من الإنترنت وجرّب مرة ثانية، أو اكتبها بنفسك.', scanRaw:'عرض النص اللي قريته',
+  scanFilled:'تعبّت الخانات من الصورة. تأكد من كل خانة قبل الحفظ.', scanDur:n=>`يؤخذ لمدة ${N(n)} أيام (من ملصق الصيدلية).`,
   leftH:'باقي عليك اليوم', leftN:n=>n===1?'باقي جرعة وحدة اليوم':n===2?'باقي جرعتين اليوم':`باقي ${N(n)} جرعات اليوم`, leftNone:'ما باقي عليك شي اليوم.', seeToday:'عرض قائمة اليوم',
   upLater:'باقية اليوم', trySay:'قل كلمة قصيرة بعد ما يطلع «أسمعك…»، أو اضغط وحدة من هذي:', wrongTap:'سجلتها بالغلط؟',
   appts:'مواعيدي', svc:'الخدمات', svcMeds:'أدويتي', svcAppts:'مواعيدي', svcHist:'السجل', svcFb:'رأيك يهمنا', svcAcct:'الملف الشخصي', svcAdd:'إضافة دواء',
@@ -551,10 +577,11 @@ Object.assign(L.ar, {
   appearance:'المظهر', th_light:'فاتح', th_auto:'تلقائي', th_dark:'داكن',
   contact:'تواصل معنا', contactT:'أخبرنا إن كان عندك سؤال أو مشكلة.', reportP:'الإبلاغ عن مشكلة', reportPD:'شيء ما يشتغل، أو تذكير ما وصل.', usefulNums:'أرقام مفيدة',
   moh:'استشارة طبية (وزارة الصحة)', mohD:'اتصل على 937', ambulance:'الإسعاف (الطوارئ)', ambD:'اتصل على 997', emergNote:'في الحالات الطارئة اتصل على 997 فورًا. هذا التطبيق لا يغني عن طبيبك.', contactRowD:'الآراء والمشاكل والأرقام المفيدة.',
-  sound:'صوت التذكير', soundD:'تشغيل صوت واهتزاز لما يجي التذكير.', noPost:'لا يوجد تذكير مؤجل اليوم.',
+  sound:'صوت التذكير', soundD:'تشغيل صوت واهتزاز لما يجي التذكير. إذا جوالك على الصامت، الموقع ما يقدر يشغل صوت: بيطلع لك الإشعار (ويهتز في الجوالات اللي تسمح)، ويتكرر كل ٥ دقائق.', noPost:'لا يوجد تذكير مؤجل اليوم.',
 });
 const COLORS = { green:['#2E7D32','#E6F1E7'], blue:['#1565C0','#E3EEFA'], orange:['#B45309','#FDF0E1'], purple:['#6A3FA0','#F0EAF8'], red:['#B3261E','#FBEDEC'], grey:['#4B544B','#EEF1ED'] };
-const FORMICON = { tablet:'pill', capsule:'capsule', injection:'syringe', drops:'drop', syrup:'bottle' };
+const FREQDEF = { 1:['09:00'], 2:['09:00','21:00'], 3:['08:00','14:00','20:00'], 4:['08:00','12:00','16:00','20:00'] };
+const FORMICON = { tablet:'pill', capsule:'capsule', injection:'syringe', drops:'drop', syrup:'bottle', spray:'spray' };
 const medIc = (m, big) => `<span class="medic hue-${m.color}">${ic(FORMICON[m.form])}</span>`;
 const unit = m => { const u = L[S.lang].units[m.form]; return m.amount === 1 ? u[0] : u[1]; };
 const doseTxt = m => t('tabletsDose')(m.amount, unit(m));
@@ -589,7 +616,10 @@ function suggestion(medId){
   const last = S.hist.filter(h => h.med === medId && new Date(h.at).getTime() >= week).slice(-3).map(h => h.o);
   const c = {}; last.forEach(o => { if (!S.blocked.includes(medId+':'+o)) c[o] = (c[o]||0) + 1; });
   const best = Object.entries(c).sort((a,b) => b[1]-a[1])[0];
-  return best && best[1] >= 2 ? { kind:'sure', o:best[0], n:best[1] } : { kind:'unsure' };
+  if (!(best && best[1] >= 2)) return { kind:'unsure' };
+  const used = S.hist.filter(h => h.med === medId && new Date(h.at).getTime() >= week).slice(-3).filter(h => h.o === best[0]);
+  const today = used.every(h => isoDay(new Date(h.at)) === isoDay(now()));   /* M3 feedback: learns from the user's own choices in the session */
+  return { kind:'sure', o:best[0], n:best[1], today };
 }
 function optTime(o){
   const n = now();
@@ -662,7 +692,9 @@ let AC = null;
 function unlockAudio(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); }catch(e){} }
 document.addEventListener('pointerdown', unlockAudio);
 function chime(){
-  if (!S.soundOn) return; unlockAudio(); if (!AC) return;
+  if (!S.soundOn) return;
+  try{ navigator.vibrate && navigator.vibrate([400, 150, 400]); }catch(e){}   /* vibrate even when no sound can play */
+  unlockAudio(); if (!AC) return;
   const t0 = AC.currentTime + .05;
   [880, 1175, 1568, 1175, 1568].forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), st = t0 + i * .2;
     o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, st); g.gain.exponentialRampToValueAtTime(.35, st + .02); g.gain.exponentialRampToValueAtTime(.0001, st + .38);
@@ -674,6 +706,13 @@ function notify(n){
   const msg = n.kind === 'appt' ? t('notifApptT') + '. ' + n.text : (n.post ? t('notifPostT') : t('notifDoseT')) + '. ' + medById(n.d.med).name;
   const la = document.getElementById('liveA'); la.textContent = ''; setTimeout(() => { la.textContent = msg.replace(/<[^>]+>/g,''); }, 50);
   [15000, 30000].forEach(ms => setTimeout(() => { if (S.notif && S.notif.id === n.id) chime(); }, ms));   /* rings again, like an alarm, until it is opened */
+  if (n.kind !== 'appt') setTimeout(() => repeatIfUnanswered(n), 5*60e3);   /* M3 fix for F5: comes back every 5 minutes */
+}
+function repeatIfUnanswered(n){
+  if (!S.uid || !n.d) return;
+  const k = n.d.k, answered = S.log[k] || (!n.post && S.post[k]);
+  if (answered || (S.notif && S.notif.id !== n.id)) return;
+  notify({ kind:n.kind, d:n.d, post:n.post });
 }
 function renderNotif(){
   const box = document.getElementById('notifBox'), n = S.notif;
@@ -682,8 +721,105 @@ function renderNotif(){
   if (n.kind === 'appt'){ title = t('notifApptT'); body = n.text; }
   else { const m = medById(n.d.med); title = n.post ? t('notifPostT') : t('notifDoseT'); body = `${medName(m)} · ${doseTxt(m)}`; }
   box.innerHTML = `<div class="notif" role="region" aria-label="${t('notifLabel')}" data-c="29"><button class="nbody" data-act="notifOpen"><span class="logo-s">${ic('pill')}</span>
-    <span><span class="napp">${t('app')} · ${t('nowLbl')}</span><b>${title}</b><span class="nt">${body}</span></span></button>
+    <span><span class="napp">${t('app')} · ${t('nowLbl')}</span><b>${title}</b><span class="nt">${body}</span>${n.kind !== 'appt' ? `<span class="nrep">${t('repeats')}</span>` : ''}</span></button>
     <button class="iconbtn" data-act="notifX" aria-label="${t('dismiss')}">${ic('x')}</button></div>`;
+}
+
+
+/* ============ prescription / box scan: on-device OCR (Tesseract.js), nothing is uploaded or saved ============ */
+function scanUI(){
+  const sc = S.scan;
+  let inner = `<button class="btn secondary" data-act="scanPick">${ic('camera')}${t('scanBtn')}</button><p class="muted small" style="margin:0">${t('scanHint')}</p>
+    <input type="file" id="scanFile" accept="image/*" hidden>`;
+  if (sc && (sc.stage === 'load' || sc.stage === 'read'))
+    inner = `<p role="status" style="margin:0"><b>${sc.stage === 'load' ? t('scanLoad') : t('scanReading')}</b></p><div class="prog-bar" aria-hidden="true"><span id="scanP" style="width:${Math.round((sc.p||0)*100)}%"></span></div>`;
+  else if (sc && (sc.stage === 'fail' || sc.stage === 'err'))
+    inner = `<p role="alert" class="err" style="margin:0 0 8px">${ic('alert')}${sc.stage === 'fail' ? t('scanFail') : t('scanErr')}</p>
+      <div class="row"><button class="btn secondary" data-act="scanPick">${ic('camera')}${t('scanRetry')}</button><button class="btn ghost" data-act="scanCancel">${t('scanType')}</button></div>
+      <input type="file" id="scanFile" accept="image/*" hidden>${sc.text ? `<details class="raw"><summary>${t('scanRaw')}</summary><pre>${esc(sc.text)}</pre></details>` : ''}`;
+  else if (sc && sc.stage === 'review'){
+    const r = sc.r, nf = `<span class="nf">${t('sNot')}</span>`;
+    inner = `<h2 id="scanH" tabindex="-1" style="margin:0 0 4px">${t('scanH')}</h2><p class="muted small" style="margin:0">${t('scanNote')}</p>
+      <table class="scanres"><tbody>
+      <tr><th>${t('sName')}</th><td><bdi>${r.name ? esc(r.name) : nf}</bdi></td></tr>
+      <tr><th>${t('sForm')}</th><td>${r.form ? t('forms')[r.form] : nf}</td></tr>
+      <tr><th>${t('sDose')}</th><td>${r.amount && r.form ? t('tabletsDose')(r.amount, L[S.lang].units[r.form][r.amount===1?0:1]) : nf}</td></tr>
+      <tr><th>${t('sFreq')}</th><td>${r.freq ? (r.every ? t('sEvery')(r.every, r.freq) : t('timesDay')(r.freq)) : nf}</td></tr>
+      <tr><th>${t('sDays')}</th><td>${r.days ? t('sDaysV')(r.days) : nf}</td></tr></tbody></table>
+      <details class="raw"><summary>${t('scanRaw')}</summary><pre>${esc(sc.text)}</pre></details>
+      <button class="btn primary" data-act="scanUse">${ic('check')}${t('scanUse')}</button>
+      <div class="row"><button class="btn secondary" data-act="scanPick">${ic('camera')}${t('scanRetry')}</button><button class="btn ghost" data-act="scanCancel">${t('scanType')}</button></div>
+      <input type="file" id="scanFile" accept="image/*" hidden>`;
+  }
+  return `<div class="scanbox" data-c="35">${inner}</div>`;
+}
+let TESS = null;
+function loadTess(){
+  if (window.Tesseract) return Promise.resolve();
+  if (TESS) return TESS;
+  TESS = new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.onload = ok; sc.onerror = () => { TESS = null; bad(new Error('load')); }; document.head.appendChild(sc); });
+  return TESS;
+}
+function prepImage(file){   /* enlarge and raise contrast before reading: in our tests this was the difference between finding the name or not */
+  return new Promise((ok, bad) => { const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const scale = Math.min(2.5, Math.max(1, 2200 / Math.max(img.width, img.height)));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      const d = x.getImageData(0, 0, c.width, c.height), a = d.data; let lo = 255, hi = 0;
+      for (let i = 0; i < a.length; i += 4){ const g = .299*a[i] + .587*a[i+1] + .114*a[i+2]; a[i] = g; if (g < lo) lo = g; if (g > hi) hi = g; }
+      const k = 255 / Math.max(1, hi - lo); for (let i = 0; i < a.length; i += 4){ const v = (a[i] - lo) * k; a[i] = a[i+1] = a[i+2] = v; }
+      x.putImageData(d, 0, 0); ok(c); };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('img')); }; img.src = url; });
+}
+async function runScan(file){
+  S.scan = { stage:'load', p:0 }; renderKeep();
+  let worker;
+  try{
+    await loadTess();
+    const canvas = await prepImage(file);
+    worker = await Tesseract.createWorker(['eng','ara'], 1, { logger: m => {
+      if (m.status === 'recognizing text'){ if (S.scan.stage !== 'read'){ S.scan.stage = 'read'; renderKeep(); } S.scan.p = m.progress; const b = document.getElementById('scanP'); if (b) b.style.width = Math.round(m.progress*100) + '%'; } } });
+    await worker.setParameters({ tessedit_pageseg_mode: '6' });
+    const { data } = await worker.recognize(canvas);
+    const r = parseLabel(data.text || '');
+    S.scan = r.name ? { stage:'review', r, text:r.clean } : { stage:'fail', text:r.clean };
+  }catch(e){ S.scan = { stage:'err' }; }
+  try{ worker && await worker.terminate(); }catch(e){}
+  renderKeep(() => { const h = document.getElementById('scanH'); h && h.focus(); });
+}
+const AR_DIG = s => s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+function parseLabel(raw){
+  /* keep only medicine lines: patient name, file and registration numbers, doctor and dates are dropped and never shown or saved */
+  const PRIV = /(اسم المريض|المريض|patient|name\b|رقم|file|mrn|تسجيل|ملف|الطبيب|doctor|physician|مستشفى|hospital|تاريخ|date|الصيدلي|pharmacist|العيادة|clinic)/i;
+  const lines = AR_DIG(raw).split(/\n+/).map(l => l.replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/[|_\[\]{}]/g, ' ').replace(/\s+/g, ' ').trim()).filter(l => l.length > 2 && !PRIV.test(l));
+  const all = lines.join('\n'), low = all.toLowerCase();
+  const STR = /(\d+(?:[.,]\d+)?)\s?(mg|mcg|µg|ml|%|ملغ|مجم|مل)/i;
+  const FORMKW = /(بخاخ|حبوب|أقراص|اقراص|شراب|كبسولات|كبسول|قطرة|نقط)/;
+  let name = '';
+  const arLine = lines.find(l => FORMKW.test(l) && /[؀-ۿ]{3,}/.test(l.split(FORMKW)[0]));
+  if (arLine) name = arLine.split(FORMKW)[0].replace(/[^؀-ۿ\s]/g, '').trim().split(' ').slice(0, 2).join(' ');
+  const enLine = lines.find(l => STR.test(l) && /[a-z]{4,}/i.test(l.split(STR)[0]));
+  if (enLine){ const m = enLine.match(STR), before = enLine.slice(0, m.index).replace(/\b(aqueous|suspension|of|each|contains|tablet|tablets|capsule|capsules|oral)\b/gi, ' ').replace(/[^a-z\s-]/gi, ' ').replace(/\s+/g, ' ').trim();
+    const en = (before.split(' ').filter(w => w.length > 1).slice(-2).join(' ') + ' ' + m[1] + m[2]).trim();
+    if (!name || /[a-z]/i.test(before)) name = name && !/tablet|capsule/i.test(enLine) ? `${name} (${en})` : en; }
+  if (!enLine){ const si = lines.findIndex(l => STR.test(l)); if (si > 0){
+    const words = lines.slice(Math.max(0, si-2), si).join(' ').replace(/\b(aqueous|suspension|of|each|contains|oral)\b/gi, ' ').replace(/[^a-z\s-]/gi, ' ').trim().split(/\s+/).filter(w => w.length > 2).slice(-2).join(' ');
+    if (words){ const sm = lines[si].match(STR), en = `${words} ${sm[1]}${sm[2]}`; name = name ? `${name} (${en})` : en; } } }
+  name = name.replace(/^ibuprofen/i, 'Ibuprofen').replace(/\s+/g, ' ').slice(0, 60);
+  let form = /spray|بخاخ|بخة|بخات|puff/i.test(all) ? 'spray' : /capsule|كبسول/i.test(all) ? 'capsule' : /syrup|شراب|suspension oral|\bml\b/i.test(low) && !/spray/i.test(all) ? 'syrup' : /drop|قطرة|نقط/i.test(all) ? 'drops' : /inject|إبرة|حقن/i.test(all) ? 'injection' : /tablet|\btab\b|حبة|حبوب|أقراص|قرص/i.test(all) ? 'tablet' : null;
+  let amount = null, m;
+  if ((m = low.match(/\b(\d)\s*(tablet|tab|capsule|cap|spray|puff|drop)s?\b/))) amount = +m[1];
+  else if ((m = low.match(/\b(one|two|three)\s+(tablet|capsule|spray|puff|drop)/))) amount = { one:1, two:2, three:3 }[m[1]];
+  else if (/حبتين|بختين|كبسولتين|نقطتين/.test(all)) amount = 2;
+  else if ((m = all.match(/(\d)\s*(حبة|كبسولة|بخة|نقطة)/))) amount = +m[1];
+  else if (/حبة|كبسولة|بخة/.test(all)) amount = 1;
+  let freq = null, every = null;
+  if ((m = low.match(/every\s*(\d{1,2})\s*h/)) || (m = all.match(/كل\s*(\d{1,2})\s*ساع/))){ every = +m[1]; if (every >= 4 && every <= 24) freq = Math.min(4, Math.max(1, Math.round(24 / every))); else every = null; }
+  if (!freq){ if (/\b(four times|4 times|qid)\b|أربع مرات/i.test(all)) freq = 4; else if (/\b(three times|3 times|thrice|tid)\b|ثلاث مرات|3 مرات/i.test(all)) freq = 3; else if (/\b(twice|two times|2 times|bid)\b|مرتين/i.test(all)) freq = 2; else if (/\b(once|one time|daily|od)\b|مرة يومي|مرة واحدة|يوميا/i.test(all)) freq = 1; }
+  let days = null;
+  if ((m = low.match(/for\s*(\d{1,3})\s*day/)) || (m = all.match(/لمد[ةه]\s*(\d{1,3})\s*(يوم|أيام|ايام)/))) days = +m[1];
+  if (amount && (amount < 1 || amount > 4)) amount = null;
+  return { name, form, amount, freq, every, days, clean:lines.join('\n') };
 }
 
 /* ============ helpers ============ */
@@ -707,14 +843,14 @@ function seedHistory(mode){
   const os = mode === 'usual' ? ['work','work','work'] : mode === 'mixed' ? ['30','work','60'] : [];
   os.forEach((o,i) => S.hist.push({ med:'bp', o, at:addDays(now(), -(os.length - i) * 2).toISOString() }));
 }
-function loadStudy(){
+function loadStudy(mode = 'none'){
   S.meds = studyMeds(); S.log = {}; S.post = {}; S.sugOn = true; S.shownKeys = {};
   S.appts = [{ id:'a1', title:S.lang==='ar'?'عيادة السكر':'Diabetes clinic', place:S.lang==='ar'?'مركز الرعاية الصحية الأولية':'Primary health care centre', date:isoDay(addDays(now(), 3)), time:'10:30', remind:'1d', notes:'' }];
   for (let i = 1; i <= 6; i++){ const d = addDays(now(), -i);
     dosesFor(d).forEach((x, j) => { if ((i + j) % 5 !== 0) S.log[x.k] = { s:'taken', at:new Date(x.when.getTime() + 6*60e3).toISOString() }; }); }
   dosesFor(now()).forEach(x => { if (x.when < now() && x.m.id !== 'vitd') S.log[x.k] = { s:'taken', at:new Date(x.when.getTime() + 5*60e3).toISOString() }; });
   S.family = [{ id:'f1', name:S.lang==='ar'?'سارة':'Sara', rel:'daughter', phone:'512300000', notify:true }]; S.famLog = []; S.alerted = {};
-  seedHistory('usual'); persist();
+  seedHistory(mode); persist();
 }
 
 /* ============ navigation ============ */
@@ -919,7 +1055,7 @@ function formPage(){
   const amtTxt = t('tabletsDose')(f.amount, L[S.lang].units[f.form][f.amount===1?0:1]);
   const nameList = (S.lang==='ar' ? ['حبة الضغط','حبة السكر','فيتامين د','حبة الحديد','إنسولين','أسبرين','أوميبرازول','قطرة العين'] : ['Blood pressure pill','Diabetes pill','Vitamin D','Iron tablet','Insulin','Aspirin','Omeprazole','Eye drops'])
     .filter(n => !f.name || norm(n).includes(norm(f.name))).slice(0,4);
-  return `${topBar(null, 'formCancel')}<h1 id="h" tabindex="-1">${f.id ? t('editH') : t('addH')}</h1>
+  return `${topBar(null, 'formCancel')}<h1 id="h" tabindex="-1">${f.id ? t('editH') : t('addH')}</h1>${f.id ? '' : scanUI()}${f.scanned ? `<div class="banner" role="status">${ic('info')}<span class="g">${t('scanFilled')}</span></div>` : ''}
   ${f.errs && f.errs.length ? `<div class="errbox" role="alert" tabindex="-1" id="errSum"><b>${t('errSum')(f.errs.length)}</b>${f.errs.map(e => `<div class="err">${ic('alert')}${e}</div>`).join('')}</div>` : ''}
   <div class="field"><label for="fName">${t('fName')}</label>
     <div class="inwrap"><input type="text" id="fName" value="${esc(f.name)}" aria-describedby="fNameH${f.errName?' fNameE':''}" ${f.errName?'aria-invalid="true"':''} autocomplete="off">
@@ -931,7 +1067,7 @@ function formPage(){
   <div class="field"><span class="lab" id="ld">${t('fDose')}</span><div class="stepper" role="group" aria-labelledby="ld">
     <button data-amt="-1" aria-label="−">−</button><output aria-live="polite">${amtTxt}</output><button data-amt="1" aria-label="+">+</button></div></div>
   <div class="field"><span class="lab" id="lq2">${t('fFreq')}</span><div class="opts" role="radiogroup" aria-labelledby="lq2">
-    ${[1,2,3].map(n => `<button class="opt" role="radio" aria-checked="${f.times.length===n}" data-freq="${n}">${t('timesDay')(n)}</button>`).join('')}</div></div>
+    ${[1,2,3,4].map(n => `<button class="opt" role="radio" aria-checked="${f.times.length===n}" data-freq="${n}">${t('timesDay')(n)}</button>`).join('')}</div></div>
   <div class="field"><span class="lab">${t('fTimes')}</span>${f.times.map((x,i) => `<label style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="min-width:70px">${t('fTime')(i+1)}</span>
     <input type="time" data-ti="${i}" value="${x}" ${f.errTimes?'aria-invalid="true"':''} style="flex:1"></label>`).join('')}${f.errTimes ? `<p class="err">${ic('alert')}${t('errTimes')}</p>` : ''}</div>
   <div class="field"><span class="lab" id="lfo">${t('fFood')}</span><div class="opts" role="radiogroup" aria-labelledby="lfo">
@@ -1029,10 +1165,11 @@ function dialogHTML(){
     if (['time','off','else'].includes(f)) fb += `<div class="banner ok" role="status">${ic('check')}<span class="g">${f==='time'?t('mTime')(T(optTime(S.fbOpt))):f==='off'?t('mOff'):t('mElse')}</span>${f!=='else'?`<button class="link" data-act="fbUndo">${ic('undo','s flip')}${t('undo')}</button>`:''}</div>`;
     fb += '</div>';
     const sure = sg.kind === 'sure';
-    return `<div class="scrim" data-act="dlgClose"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dh" data-c="14">
-      <button class="iconbtn x" data-act="dlgClose" aria-label="${t('closeSug')}">${ic('x')}</button><span class="tag">${ic('spark')}${t('sugTag')}</span>
-      <h2 id="dh" tabindex="-1">${sure ? t('sugQ')(T(optTime(o))) : t('sugTag')}</h2>
-      ${sure ? `<p class="why" data-c="15">${t('sugWhy')(optLabel(o), sg.n)}</p><button class="btn primary" data-act="sugSet">${ic('bell')}${t('sugSet')(T(optTime(o)))}</button>` : ''}
+    return `<div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dh" aria-describedby="sugLead" data-c="14">
+      <span class="tag">${ic('spark')}${t('sugTag')}</span>
+      ${sure ? `<p class="lead" id="sugLead" data-c="15">${t('sugLead')(optLabel(o), sg.n, sg.today)}</p>` : ''}
+      <h2 id="dh" tabindex="-1">${sure ? t('sugQ2')(T(optTime(o))) : t('sugTag')}</h2>
+      ${sure ? `<p class="why">${t('sugLearn')}</p><button class="btn primary" data-act="sugSet">${ic('bell')}${t('sugSet')(T(optTime(o)))}</button>` : ''}
       <button class="btn secondary" data-act="dlgClose">${ic('clock')}${t('sugOther')}</button>${fb}</div>`;
   }
   if (S.dialog === 'voice'){
@@ -1219,7 +1356,7 @@ function authAct(a){
     case 'resend': A.code = String(Math.floor(1000 + Math.random()*9000)); A.resendAt = Date.now() + 30000; A.errs = {}; render(); toast(t('codeSent')); return;
     case 'back': { const to = A.scr === 'otp' ? (A.purpose === 'reset' ? 'forgot' : A.purpose === 'signup' ? 'signup' : 'login') : A.scr === 'forgot' || A.scr === 'reset' ? 'login' : 'welcome';
       S.auth = { ...A, scr:to, errs:{} }; if (to === 'login' && A.purpose === 'reset') S.auth.method = 'email'; return render(true); }
-    case 'test': { const acc = ensureTest(); persist(); signIn(acc.id); if (!S.meds.length) loadStudy(); S.histModeSel = 'usual'; return render(true); }
+    case 'test': { const acc = ensureTest(); persist(); signIn(acc.id); if (!S.meds.length) loadStudy(); S.histModeSel = 'none'; return render(true); }
   }
 }
 function wire(){
@@ -1231,6 +1368,7 @@ function wire(){
   const oi = document.getElementById('offIn'); if (oi) oi.onchange = () => { S.offline = oi.checked; if (!S.offline) flushPending(); };
   const ai = document.getElementById('annIn'); if (ai) ai.onchange = () => document.body.classList.toggle('annot', ai.checked);
   document.querySelectorAll('input[name=hm]').forEach(r => r.onchange = () => { S.histModeSel = r.value; seedHistory(r.value); persist(); });
+  const sf = document.getElementById('scanFile'); if (sf) sf.onchange = () => { const file = sf.files && sf.files[0]; if (file) runScan(file); };
   const fn = document.getElementById('fName'); if (fn) fn.oninput = () => { S.form.name = fn.value; const pos = fn.selectionStart; S.form.errName = false; renderKeep(() => { const x = document.getElementById('fName'); x.focus(); x.setSelectionRange(pos,pos); }); };
   const fno = document.getElementById('fNotes'); if (fno) fno.oninput = () => { S.form.notes = fno.value; };
   document.querySelectorAll('[data-ti]').forEach(inp => inp.onchange = () => { S.form.times[+inp.dataset.ti] = inp.value; S.form.errTimes = false; });
@@ -1271,7 +1409,7 @@ dev.addEventListener('click', e => {
   if (d.pick){ S.form.name = d.pick; S.form.errName = false; renderKeep(); document.getElementById('fName').focus(); return; }
   if (d.form){ S.form.form = d.form; renderKeep(); dev.querySelector(`[data-form="${d.form}"]`).focus(); return; }
   if (d.amt){ S.form.amount = Math.max(1, Math.min(20, S.form.amount + +d.amt)); renderKeep(); dev.querySelector(`[data-amt="${d.amt}"]`).focus(); return; }
-  if (d.freq){ const n = +d.freq, def = { 1:['09:00'], 2:['09:00','21:00'], 3:['08:00','14:00','20:00'] }[n]; S.form.times = def.map((x,i) => S.form.times[i] || x).slice(0,n); if (new Set(S.form.times).size < n) S.form.times = def; renderKeep(); dev.querySelector(`[data-freq="${n}"]`).focus(); return; }
+  if (d.freq){ const n = +d.freq, def = FREQDEF[n]; S.form.times = def.map((x,i) => S.form.times[i] || x).slice(0,n); if (new Set(S.form.times).size < n) S.form.times = def; renderKeep(); dev.querySelector(`[data-freq="${n}"]`).focus(); return; }
   if (d.food){ S.form.food = d.food; renderKeep(); dev.querySelector(`[data-food="${d.food}"]`).focus(); return; }
   if (d.color){ S.form.color = d.color; renderKeep(); dev.querySelector(`[data-color="${d.color}"]`).focus(); return; }
   if (d.rate !== undefined){ S.f1.rate = +d.rate; S.f1.err = false; renderKeep(); dev.querySelector(`[data-rate="${d.rate}"]`).focus(); return; }
@@ -1287,7 +1425,7 @@ function act(a, b){
   const L0 = S.layer;
   switch (a){
     case 'lang': { S.lang = S.lang === 'ar' ? 'en' : 'ar'; persist(); render(); const all = [...dev.querySelectorAll('.langbtn')].filter(x => !x.closest('[inert]')); all.length && all[all.length-1].focus(); announce(S.lang==='ar'?'العربية':'English'); return; }
-    case 'example': loadStudy(); S.histModeSel = 'usual'; S.tab = 'home'; S.page = null; return render(true);
+    case 'example': loadStudy(); S.histModeSel = 'none'; S.tab = 'home'; S.page = null; return render(true);
     case 'svcMeds': return go('meds'); case 'svcAppts': return go('appts'); case 'svcAcct': return go('acct');
     case 'svcHist': S.histDay = 0; return go('home', { name:'hist' });
     case 'addAppt': S.aform = { id:null, title:'', place:'', date:'', time:'', remind:'1d', notes:'', errs:[] }; return go('appts', { name:'appt' });
@@ -1303,9 +1441,14 @@ function act(a, b){
     case 'delApptYes': { const id = S.aform.id, a = S.appts.find(x => x.id === id), idx = S.appts.indexOf(a); S.appts = S.appts.filter(x => x.id !== id); persist(); S.aform = null; S.dialog = null; go('appts');
       toast(t('apptDeleted')(esc(a.title)), () => { S.appts.splice(idx, 0, a); persist(); render(); }); return; }
     case 'logout': signOut(); render(true); toast(t('loggedOut')); return;
-    case 'add': S.form = { id:null, name:'', form:'tablet', amount:1, times:['09:00'], food:'any', color:'green', notes:'', errs:[] }; return go(S.tab === 'meds' ? 'meds' : 'meds', { name:'add' });
+    case 'add': S.scan = null; S.form = { id:null, name:'', form:'tablet', amount:1, times:['09:00'], food:'any', color:'green', notes:'', errs:[] }; return go(S.tab === 'meds' ? 'meds' : 'meds', { name:'add' });
     case 'editMed': { const m = medById(S.page.id); S.form = { ...JSON.parse(JSON.stringify(m)), errs:[] }; return go('meds', { name:'add' }); }
     case 'formCancel': S.form = null; return go(S.tab);
+    case 'scanPick': { const fi = document.getElementById('scanFile'); fi && fi.click(); return; }
+    case 'scanCancel': S.scan = null; renderKeep(() => document.getElementById('fName').focus()); return;
+    case 'scanUse': { const r = S.scan.r, f = S.form; if (r.name) f.name = r.name; if (r.form) f.form = r.form; if (r.amount) f.amount = r.amount;
+      if (r.freq) f.times = FREQDEF[r.freq].slice(); if (r.days) f.notes = (f.notes ? f.notes + '\n' : '') + t('scanDur')(r.days);
+      f.errName = false; f.scanned = true; S.scan = null; renderKeep(() => document.getElementById('fName').focus()); return; }
     case 'formSave': { const f = S.form; f.name = (document.getElementById('fName').value || '').trim(); f.notes = document.getElementById('fNotes').value;
       document.querySelectorAll('[data-ti]').forEach(inp => f.times[+inp.dataset.ti] = inp.value);
       f.errName = !f.name; f.errTimes = new Set(f.times).size < f.times.length || f.times.some(x => !x); f.errs = [f.errName && t('errName'), f.errTimes && t('errTimes')].filter(Boolean);
@@ -1339,7 +1482,7 @@ function act(a, b){
     case 'dictName': return dictInto('fName', v => { S.form.name = v; S.form.errName = false; renderKeep(); });
     case 'resetAll': return openDialog('reset');
     case 'resetYes': { const nm = S.name; Object.assign(S, blank(), { name:nm, dialog:null }); persist(); return go('home'); }
-    case 'loadStudy': loadStudy(); S.histModeSel = 'usual'; toast(t('loadStudy') + ' ✓'); return go('home');
+    case 'loadStudy': loadStudy(S.histModeSel || 'none'); toast(t('loadStudy') + ' ✓'); return go('home');
     case 'sendRem': { if (!S.meds.length) loadStudy(); const m = medById('bp') || S.meds[0]; const k = key(isoDay(), m.id, m.times[0]);
       delete S.log[k]; delete S.post[k]; persist(); S.banner = null; go('home'); return notify({ kind:'dose', d:{ k, med:m.id, time:m.times[0] } }); }
     case 'fireRem': { const e = Object.entries(S.post).filter(([k]) => k.startsWith(isoDay())).pop(); if (!e){ toast(t('noPost'), null, 'info'); return; }
@@ -1427,7 +1570,7 @@ const tick = {};
   if (!S.uid){ render(); return; }
   const FIG = ['family','fam-add','contact','notif','rem','post','sug','set','taken','undo','off','voice','vconfirm','add','med','fb','returned','appt-add','hist-page'];
   const shot = q.has('shot');
-  if (shot && (FIG.includes(h) || ['home','meds','appts','acct'].includes(h))){ loadStudy(); S.histModeSel = 'usual';
+  if (shot && (FIG.includes(h) || ['home','meds','appts','acct'].includes(h))){ loadStudy('usual'); S.histModeSel = 'usual';
     dosesFor(now()).forEach(x => { if (x.when < now() && x.m.id !== 'vitd' && x.m.id !== 'bp') S.log[x.k] = { s:'taken', at:new Date(x.when.getTime()+5*60e3).toISOString() }; }); }
   const bp = medById('bp'), k = (bp && shot) ? key(isoDay(), 'bp', '09:00') : null;
   if (k) { delete S.log[k]; S.post[k] = { to:new Date(Date.now()-60e3).toISOString(), o:'30' }; if (h !== 'home') delete S.post[k]; }
